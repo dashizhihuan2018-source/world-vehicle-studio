@@ -1,0 +1,245 @@
+// Copyright © 2026 Nankong. 保留所有权利
+'use strict';
+const $=id=>document.getElementById(id);
+function node(tag,content,kind){const el=document.createElement(tag);if(content!=null)el.textContent=content;if(kind)el.className=kind;return el}
+function button(text,onclick){const b=node('button',text);b.type='button';b.onclick=onclick;return b}
+function external(text,href){const a=node('a',text+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+const topic=document.body.dataset.topic||'';
+const projects={JZ:'world-building-atlas',SM:'world-plant-atlas',CL:'world-vehicle-studio'};
+function folder(id){const prefix=id.slice(0,2);return !topic&&Object.hasOwn(projects,prefix)?'/'+projects[prefix]+'/':'./'}
+async function load(path){const r=await fetch(folder(path)+'data/'+path+'.json?v=2');if(!r.ok)throw Error(path);return r.json()}
+const fmt=n=>n.toLocaleString('zh-CN'), categories={buildings:'建筑',people:'人物',vehicles:'车辆',trees:'植被',roads:'道路与地形',props:'配景',animals:'动物',water:'水体',weather:'天气'};
+const dialog=$('detail'),hero=$('hero'),items=new Map(),cache=new Map(),pageSize=48;
+let catalog=[],scenes={},aliases={},cases=[],paint={},list=[],pages=1,current=null,revision=0,slide=0,mode='',state={},timer;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let paused=reduced;
+if(!topic){hero.src='./motion/12.mp4';hero.autoplay=!paused}
+function toggleHero(){
+ if(topic)return;
+ if(paused||document.hidden||dialog.open)hero.pause();
+ else hero.play().catch(()=>{if(!document.hidden&&!dialog.open){paused=true;$('pause').textContent='播放';$('pause').setAttribute('aria-label','播放预览')}});
+ $('pause').textContent=paused?'播放':'暂停';
+ $('pause').setAttribute('aria-label',paused?'播放预览':'暂停播放');
+}
+if(!topic)$('pause').onclick=()=>{paused=!paused;toggleHero()};
+document.addEventListener('visibilitychange',toggleHero);toggleHero();
+function syncURL(){
+ const u=new URL(location.href);u.search='';
+ for(const [k,v] of Object.entries(state))if(v&&!(k==='page'&&v===1))u.searchParams.set(k,v);
+ if(current){if(mode==='movie')u.searchParams.set('case',current.id);else{u.searchParams.set('asset',current.number);if(mode==='car')u.searchParams.set('paint','1')}}
+ history.replaceState(null,'',u);
+}
+function readURL(){
+ const p=new URLSearchParams(location.search);
+ state={sort:p.get('sort')==='number'?'number':'',collection:p.get('collection')||'',category:p.get('category')||'',source:p.get('source')||'',set:p.get('set')||'',place:p.get('place')||'',q:p.get('q')||'',page:Number(p.get('page'))||1};
+ if(state.collection==='digital-twin')state.collection='seu';
+ if(state.collection==='cities')state.collection='hangzhou';
+ if(!Object.hasOwn(scenes,state.collection))state.collection='';
+ if(topic||!Object.hasOwn(categories,state.category))state.category='';
+ $('order').value=state.sort;$('q').value=state.q;$('special').value=state.source;state.source=$('special').value;
+}
+function reset(category=''){
+ clearTimeout(timer);
+ $('order').value='';state={sort:'',collection:'',category,source:'',place:'',set:'',q:'',page:1};
+ $('q').value='';$('special').value='';update();
+}
+function options(id,label,keys){
+ const el=$(id);el.hidden=!keys.length;
+ if(!keys.includes(state[id]))state[id]='';
+ el.replaceChildren(new Option(label,''),...keys.map(x=>new Option(x,x)));el.value=state[id];
+}
+function tabs(id,field,entries){
+ $(id).replaceChildren(...Object.entries(entries).map(([key,label])=>{
+  const b=button(label,()=>{state[field]=key;if(field==='collection'){state.set='';state.place=''}update();$(id).querySelector('[aria-pressed=true]')?.focus({preventScroll:true})});
+  b.dataset.key=key;b.setAttribute('aria-pressed',String(state[field]===key));return b;
+ }));
+}
+function update(resetPage=true,save=true){
+ if(resetPage)state.page=1;
+ const group=scenes[state.collection];
+ tabs('collections','collection',{'':'全部场景',...Object.fromEntries(Object.entries(scenes).map(([k,v])=>[k,v.label]))});
+ if(!topic)tabs('categories','category',{'':'全部类别',...categories});
+ options('set','全部用途',Object.keys(group?.sets||{}));
+ const members=group?new Set(state.set?group.sets[state.set]:group.numbers):null;
+ const raw=state.q.trim().toUpperCase(),terms=(aliases[raw]||raw).split(/\s+/).filter(Boolean);
+ list=catalog.filter(r=>(!members||members.has(r[0]))&&(!state.category||state.category===r[2])
+  &&(!state.source||(state.source==='atlas'?!!r[3]:state.source==='people'?r[2]==='people':r[3]===state.source))
+  &&terms.every(s=>r.search.includes(s)));
+ const cities=[...new Set(list.filter(r=>r[3]==='3DBAG').map(r=>r[4]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+ options('place','全部城市',cities);
+ if(state.sort==='number')list.sort((a,b)=>a[0].localeCompare(b[0]));
+ if(state.place)list=list.filter(r=>r[4]===state.place);
+ pages=Math.max(1,Math.ceil(list.length/pageSize));state.page=Math.max(1,Math.min(pages,Math.floor(state.page)||1));
+ $('count').textContent=(list.length===catalog.length?'共 '+fmt(list.length)+' 件':fmt(list.length)+' / '+fmt(catalog.length)+' 件');
+ $('notice').hidden=!!list.length&&!aliases[raw];
+ $('notice').textContent=!list.length?'没有找到对应作品，请更换关键词或重置筛选。':aliases[raw]?'该树种已合并到 '+aliases[raw]+'。':'';
+ renderPage(save);
+}
+function imagePath(r,i=0){return folder(r[0])+(r[3]?'views/'+r[0].slice(0,4)+'/'+r[0]+'-'+i+(r[2]==='people'?'.webp':'.avif'):'plates/'+r[0]+'.webp')}
+function precision(n){return n>=10000?(n/10000).toLocaleString('zh-CN',{maximumFractionDigits:1})+' 万面':n?fmt(n)+' 面':'体积素材'}
+function modelCard(r){
+ const tag=Object.hasOwn(paint,r[0])?'试色':null;
+ const b=card(r[1],categories[r[2]]+' · '+precision(r[8]),r[0],imagePath(r),()=>openItem(r[0]),tag);
+ b.dataset.faces=r[8];b.title=r[1]+(r[8]?' · 网格三角面 '+fmt(r[8]):'');
+ return b;
+}
+function card(name,label,code,src,click,tag){
+ const link=folder(code)!=='./',b=link?node('a'):button('',click);
+ if(link)b.href=folder(code)+'?asset='+encodeURIComponent(code)+(code.startsWith('CL')?'&paint=1':'')+'#library';
+ b.className='card';b.dataset.id=code;b.title=name;
+ const still=node('span',null,'still'),img=new Image();img.alt=name;img.loading='lazy';img.decoding='async';img.src=src;
+ still.append(img);const meta=node('small',label);meta.append(node('em',code));
+ b.append(still,node('b',name),meta);if(tag)b.append(node('span',tag,'tag'));return b;
+}
+function renderPage(save=true){
+ $('grid').replaceChildren(...list.slice((state.page-1)*pageSize,state.page*pageSize).map(modelCard));
+ $('pager').hidden=pages===1;$('page').max=pages;$('page').value=state.page;$('total').textContent=' / '+pages;
+ $('prev').disabled=$('first').disabled=state.page<=1;$('next').disabled=$('last').disabled=state.page>=pages;
+ if(save)syncURL();
+}
+function go(n){state.page=Math.max(1,Math.min(pages,Math.floor(n)||1));renderPage();$('library').scrollIntoView()}
+$('first').onclick=()=>go(1);$('last').onclick=()=>go(pages);$('next').onclick=()=>go(state.page+1);$('prev').onclick=()=>go(state.page-1);
+$('page').onchange=()=>go($('page').valueAsNumber);$('page').onkeydown=e=>{if(e.key==='Enter')$('page').blur()};
+$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{state.q=$('q').value;state.place='';update()},120)};
+for(const key of ['set','place','special'])$(key).onchange=e=>{state[key==='special'?'source':key]=e.target.value;if(key==='special')state.place='';update()};
+$('order').onchange=()=>{state.sort=$('order').value;update()};
+$('clear').onclick=()=>{reset();$('q').focus({preventScroll:true})};
+for(const a of document.querySelectorAll('[data-pick]'))a.onclick=e=>{e.preventDefault();reset(a.dataset.pick);location.hash='library';$('library').scrollIntoView()};
+const canvas=$('paint'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+let pixels,limits,selected='',compare=false;
+function notice(text){$('busy').textContent=text;$('busy').hidden=!text}
+function open(a,type){
+ ++revision;mode=type;current=a;slide=0;pixels=limits=null;compare=false;selected='';
+ $('image').hidden=type!=='still';canvas.hidden=type!=='car';$('film').hidden=type!=='movie';
+ $('colors').hidden=type!=='car';$('actions').hidden=type==='movie';
+ $('angles').replaceChildren();$('angles').hidden=type==='movie'||(a.views===1&&type!=='car');
+ $('number').textContent=type==='movie'?'Codevember 2026　/　'+a.id:a.number+'　/　'+categories[a.category];
+ $('title').textContent=type==='movie'?a.title+' · '+a.name:a.name;
+ $('description').textContent=a.description||'';$('facts').replaceChildren();$('credit').replaceChildren();
+ $('copy').textContent='复制编号';notice('');if(!dialog.open)dialog.showModal();dialog.scrollTop=0;dialog.querySelector('.panel').scrollTop=0;
+ toggleHero();syncURL();
+}
+dialog.addEventListener('close',()=>{
+ ++revision;current=null;mode='';pixels=limits=null;
+ $('film').pause();$('film').removeAttribute('src');$('film').load();$('image').removeAttribute('src');
+ syncURL();toggleHero();
+});
+$('close').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
+function film(c){
+ open(c,'movie');$('film').src='./motion/'+c.id+'.mp4';$('film').play().catch(()=>{});
+ $('description').textContent='Codevember 2026 · Theo Tillberg';
+ $('credit').append(node('p','© 2026 Theo Tillberg · MIT'),external('案例与署名','./cases/'));
+}
+function addNotes(line){
+ const p=node('p');let last=0;
+ for(const m of line.matchAll(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g)){
+  p.append(line.slice(last,m.index),external(m[1],m[2]));last=m.index+m[0].length;
+ }
+ p.append(line.slice(last));$('credit').append(p);
+}
+function fact(label,value,unit=''){if(value!=null&&value!=='')$('facts').append(node('dt',label),node('dd',value+unit))}
+async function openItem(id){
+ const n=aliases[id]||id,r=items.get(n);if(!r){$('notice').hidden=false;$('notice').textContent='此编号已停用或未收录。';$('library').scrollIntoView();return}
+ const k=n.slice(0,4),rev=++revision;
+ try{
+  if(!cache.has(k))cache.set(k,await load(k));
+  if(rev!==revision)return;
+  const a=cache.get(k)[n];
+  const vehicle=Object.hasOwn(paint,n);
+  open(a,vehicle?'car':'still');
+  if(id!==n)$('number').textContent+='　原编号 '+id;
+  if(vehicle){
+   try{const color=localStorage.getItem('world.paint.'+n);if(/^#[0-9a-f]{6}$/i.test(color))selected=color}catch{}
+   $('hint').textContent=selected?'已恢复此浏览器保存的配色。':'八个实渲视角可试色，配色仅保存在当前浏览器。';
+   updateColor();setView(paint[n]);
+  }else setView(0);
+  fact('学名',a.taxon);fact('科名',a.family);fact('场景',a.scene);fact('登记年份',a.year);fact('高度',a.height,' m');fact('冠幅',a.crown,' m');fact('胸径',a.dbh,' cm');fact('占地',a.area,' m²');fact('实测记录',a.measurement);
+  fact('网格三角面',r[8]?fmt(r[8]):null);if(a.triangles>r[8])fact('含实例面数',fmt(a.triangles));fact('细节',a.structure);fact('观察',a.viewNote);fact('作者',a.author);fact('许可',a.license);
+  if(a.url)$('credit').append(external('原始出处',a.url));if(a.licenseUrl)$('credit').append(external('许可',a.licenseUrl));
+  if(a.commonNameSource)$('credit').append(external('中文名来源',a.commonNameSource));
+  if(a.attribution&&a.attribution!==a.author)addNotes(a.attribution);
+  if(a.modifier)addNotes(String(a.modifier));
+  for(const line of a.notes||[])addNotes(line);
+  if(vehicle)addNotes('配色为浏览器中的实渲图试色效果，局部材质及反光可能存在色差。');
+  if(a.views>1)addNotes('仅供在线预览，图中各视角来自同一模型。');
+  $('ask').href='mailto:archseuyang@163.com?subject='+encodeURIComponent('作品咨询 · '+n+' '+a.name)+'&body='+encodeURIComponent('南空你好，\n我想了解 '+n+' '+a.name+'。\n用途和范围：\n使用期限：\n');
+ }catch(err){console.error(err);$('notice').hidden=false;$('notice').textContent='详情暂时不可用，请刷新重试。'}
+}
+$('copy').onclick=async()=>{const id=current?.number;if(!id)return;try{await navigator.clipboard.writeText(id);$('copy').textContent='已复制'}catch{$('copy').textContent=id}};
+async function picture(url){const img=new Image();img.src=url;await img.decode();return img}
+async function setView(v){
+ if(!current||mode==='movie')return;
+ const car=mode==='car',n=current.number,labels=car?['1','2','3','4','5','6','7','8']:current.views===5?['全身','侧面','背面','细节','另一侧']:current.views===1?['全图']:current.category==='buildings'?['街面','屋顶']:['正面','侧面'];
+ slide=(v+labels.length)%labels.length;
+ $('angles').replaceChildren(...labels.map((label,i)=>{const b=button(label,()=>setView(i));b.setAttribute('aria-pressed',String(i===slide));b.setAttribute('aria-label','视角 '+label);return b}));
+ const rev=++revision;notice('正在读取预览…');
+ try{
+  if(!car){
+   const src=imagePath(items.get(n),slide);$('image').alt=current.name+' · '+labels[slide];$('image').src=src;await $('image').decode();
+  }else{
+   const path=folder(n)+'paint/'+n+'/';pixels=limits=null;ctx.clearRect(0,0,768,518);
+   const [shot,mask]=await Promise.all([picture(path+slide+'.webp'),picture(path+'m'+slide+'.webp')]);if(rev!==revision)return;
+   const t=node('canvas');t.width=768;t.height=1036;const c=t.getContext('2d');c.drawImage(mask,0,0);limits=c.getImageData(0,0,768,1036).data;
+   ctx.drawImage(shot,0,0);pixels=ctx.getImageData(0,0,768,518);draw();
+  }
+  if(rev===revision)notice('');
+ }catch(e){if(rev===revision)notice('视角读取失败，请重试。')}
+}
+dialog.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||mode==='movie')return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();setView(slide+(e.key==='ArrowRight'?1:-1))}});
+let start=null;
+const rail=$('reel');
+if(!topic)$('backward').onclick=()=>rail.scrollBy({left:-rail.clientWidth*.8,behavior:reduced?'instant':'smooth'});
+if(!topic)$('forward').onclick=()=>rail.scrollBy({left:rail.clientWidth*.8,behavior:reduced?'instant':'smooth'});
+function arrows(){$('backward').disabled=rail.scrollLeft<2;$('forward').disabled=rail.scrollWidth-rail.clientWidth-rail.scrollLeft<2}
+if(!topic){rail.onscroll=arrows;window.addEventListener('resize',arrows)}
+$('visual').addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+$('visual').addEventListener('touchend',e=>{if(start){const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5)setView(slide+(dx<0?1:-1))}start=null},{passive:true});
+function draw(){
+ if(!pixels)return;
+ if(compare||!selected){ctx.putImageData(pixels,0,0);return}
+ const c=[1,3,5].map(p=>parseInt(selected.slice(p,p+2),16)/255),image=new ImageData(new Uint8ClampedArray(pixels.data),768,518),dst=image.data;
+ // Per-view shaded base and paint response, measured at the same camera and lighting.
+ for(let i=0,l=dst.length;i<l;i+=4){
+  const gain=limits[l+i];if(gain<6)continue;
+  const bias=limits[i],weight=Math.min(1,(gain-6)/12);
+  for(let k=0;k<3;k++)dst[i+k]+=(bias+c[k]*gain-dst[i+k])*weight;
+ }
+ ctx.putImageData(image,0,0);
+}
+function updateColor(){
+ const v=selected||'#326a5f';$('color').value=v;$('hex').value=v.toUpperCase();
+ $('compare').textContent=compare?'返回试色':'对比原车';$('compare').disabled=!selected;
+ for(const e of $('palette').children)e.setAttribute('aria-pressed',String(e.dataset.color===selected.toLowerCase()));
+ draw();
+}
+function apply(v){selected=v;compare=false;updateColor();$('hint').textContent='在不同视角查看配色，保存后可在此浏览器恢复。'}
+for(const [name,v] of Object.entries({'瓷白':'#f7f6eb','石墨':'#292d30','银灰':'#a0a6aa','朱红':'#c23527','橙黄':'#f9a723','松绿':'#326a5f','靛蓝':'#245abb','丁香':'#a593cd'})){
+ const b=button('',()=>apply(v));b.title=name;b.setAttribute('aria-label',name);b.dataset.color=v;b.style.backgroundColor=v;$('palette').append(b);
+}
+$('color').oninput=e=>apply(e.target.value);
+$('hex').onchange=e=>{const v=e.target.value.replace(/^#/,'');if(/^[\da-f]{6}$/i.test(v))apply('#'+v);else{updateColor();$('hint').textContent='请使用六位十六进制色值。'}};
+$('compare').onclick=()=>{compare=!compare;updateColor()};
+$('original').onclick=()=>{apply('');$('hint').textContent='已恢复原色。点击保存配色可清除已存颜色。'};
+$('save').onclick=()=>{try{const k='world.paint.'+current.number;if(selected)localStorage.setItem(k,selected);else localStorage.removeItem(k);$('hint').textContent=selected?'配色已保存在当前浏览器。':'已清除保存的配色。'}catch{$('hint').textContent='浏览器未允许保存，可继续试色。'}};
+async function startApp(){
+ const [db,movies,views]=await Promise.all([load('index'),topic?[]:load('cases'),load('paint')]);
+ catalog=db.items.sort((a,b)=>b[8]-a[8]||a[0].localeCompare(b[0]));scenes=db.scenes;aliases=db.aliases;
+ for(const [k,label] of Object.entries({seu:'数字孪生 · 东南大学',hangzhou:'城市特辑 · 杭州',netherlands:'城市特辑 · 荷兰'}))if(scenes[k])scenes[k].label=label;
+ const lookup=new Map(catalog.map(r=>[r[0],r]));
+ for(const [k,sc] of Object.entries(scenes)){
+  if(k==='netherlands')continue;
+  for(const n of sc.numbers){const names=lookup.get(n);if(names)names.tags=(names.tags||'')+' '+sc.label+(k==='seu'?' 东大':'')}
+ }cases=movies;paint=views;
+ for(const r of catalog){r.search=(r.slice(0,8).join(' ')+' '+categories[r[2]]+' '+(r.tags||'')+(r[3]==='3DBAG'?' 荷兰':'')).toUpperCase();items.set(r[0],r)}
+ if(!topic){
+ $('reel').replaceChildren(...cases.map(c=>card(c.title,c.name,c.id,'./cases/plates/'+c.id+'.webp',()=>film(c))));
+ arrows();
+ $('feature').onclick=e=>{e.preventDefault();film(cases.find(c=>c.id==='12'))};
+ }
+ readURL();update(false,false);
+ if(['#library','#cases','#contact-info'].includes(location.hash))$(location.hash.slice(1))?.scrollIntoView();
+ const p=new URLSearchParams(location.search),id=p.get('asset')||p.get('id')||p.get('number'),c=cases.find(x=>x.id===p.get('case'));
+ if(c)film(c);else if(id)await openItem(id.toUpperCase());
+}
+startApp().catch(err=>{console.error(err);$('count').textContent='图鉴加载失败，请刷新重试。'});

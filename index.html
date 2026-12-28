@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="author" content="Nankong"><meta name="referrer" content="no-referrer">
+<meta name="description" content="选择车辆，在八个视角中比较颜色，配色保存在当前浏览器。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>车辆试色 · 代码生成世界</title>
+<link rel="canonical" href="https://dashizhihuan2018-source.github.io/world-vehicle-studio/">
+<link rel="icon" href="../folio/mark.svg"><link rel="stylesheet" href="./world.css?v=2">
+<script src="./world.js?v=2" defer></script>
+</head>
+<body id="top" data-topic="CL">
+<header><div class="shell top"><a class="mark" href="../"><img alt="" width="27" height="27" src="../folio/mark.svg">天问研究所</a>
+<nav aria-label="主导航"><a href="/code-generated-world/">← 返回总库</a><a href="#library">车辆目录</a><a href="#contact-info">联系南空 ↗</a></nav></div></header>
+<main class="shell">
+<section class="topichead"><div><small class="eyebrow">NANKONG　/　VEHICLE STUDIO</small><h1>车辆试色</h1><p>选择车辆，在八个视角中比较颜色，配色保存在当前浏览器。</p></div><figure><a href="?asset=CL0021#library"><img src="./plates/CL0021.webp" alt="本田 Honda e 电动掀背车"></a><a href="?asset=CL0082#library"><img src="./plates/CL0082.webp" alt="日产 Micra 小型车"></a></figure></section>
+<section id="library">
+<div class="heading"><h2>车辆目录</h2><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" placeholder="车辆名称、品牌或编号" aria-label="搜索素材"></label></div>
+<div class="directories" aria-label="专题图鉴"><a href="/code-generated-world/">全部素材 <span>11,107</span> ↗</a><a href="/world-building-atlas/">建筑图鉴 <span>6,859</span> ↗</a><a href="/world-plant-atlas/">植被图鉴 <span>3,415</span> ↗</a><a href="/world-vehicle-studio/" aria-current="page">车辆试色 <span>113</span></a></div>
+<div class="row" id="collections" aria-label="按场景筛选"></div>
+<div hidden class="row" id="categories" aria-label="按类别筛选"></div>
+<div class="filters"><select id="order" aria-label="排序" title="按网格三角面数降序，重复实例只计一次。面数用于衡量几何细节，不代表实测准确度。"><option value="">高精度优先</option><option value="number">按编号排序</option></select><select id="special" aria-label="专题" hidden><option value="">全部专题</option></select><select id="set" hidden aria-label="按用途筛选"></select><select id="place" hidden aria-label="按城市筛选"></select><button id="clear">重置</button><output id="count" aria-live="polite">正在读取图鉴…</output></div>
+<p id="notice" hidden></p><div id="grid"></div><div id="pager" hidden><button id="first">首页</button><button id="prev">上一页</button><label><input id="page" type="number" min="1" aria-label="页码"><span id="total"></span></label><button id="next">下一页</button><button id="last">末页</button></div>
+<noscript>请启用 JavaScript 以浏览图鉴，或使用下方邮件地址联系南空。</noscript>
+</section>
+
+<section id="contact-info"><div><h2>合作与下载申请</h2><p>如需使用模型，请在邮件中写明作品编号、用途、范围和期限。<br>第三方作品沿用原许可，署名与来源可在详情中查看。</p></div><a class="primary" href="mailto:archseuyang@163.com">archseuyang@163.com　↗</a></section>
+</main>
+<footer class="shell"><span>Copyright © 2026 Nankong. 保留所有权利</span><a href="../#sites">更多作品　↗</a><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="detail" aria-labelledby="title">
+<div class="bar"><span id="number"></span><button id="close" aria-label="关闭">关闭　×</button></div>
+<div class="layout"><div id="visual"><div class="stage"><img id="image" alt=""><canvas id="paint" width="768" height="518" hidden></canvas><video id="film" controls playsinline muted loop hidden></video><span id="busy" hidden></span></div>
+<div id="angles"></div></div>
+<div class="panel"><h2 id="title"></h2><p id="description"></p>
+<div id="colors" hidden><h3>车漆试色</h3><div id="palette"></div><div class="swatch"><input type="color" aria-label="自选车漆颜色" id="color" value="#326a5f"><input type="text" maxlength="7" aria-label="十六进制色值" id="hex" value="#326A5F"><button id="original">恢复原色</button></div>
+<div class="buttons"><button id="compare">对比原车</button><button id="save" class="primary">保存配色</button></div>
+<p id="hint" role="status">八个实渲视角可试色。配色仅保存在当前浏览器。</p></div>
+<div class="buttons" id="actions"><button id="copy">复制编号</button><a class="primary" id="ask">按编号联系　↗</a></div>
+<dl id="facts"></dl><div id="credit"></div></div></div>
+</dialog></body></html>
