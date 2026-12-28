@@ -373,3 +373,10 @@ body.ended #grid .card:after{display:none}
 @media(max-height:520px) and (orientation:landscape){
  .vtools{gap:6px;font-size:11px}.vfoot{gap:4px}.vbar>div:first-child{max-width:31vw}
 }
+
+#collectionLink,#viewerOffer{color:#ffdf92;border-bottom:1px solid #e9c574a3;font-weight:600;padding-block:3px}
+#collectionLink{margin-left:1.4em}
+#assetOffer{display:inline-block;color:var(--forest);background:var(--gold);padding:9px 12px;border-radius:3px;margin-top:16px;font-size:14px;font-weight:650}
+#viewerOffer{white-space:nowrap}
+@media(max-width:850px){#collectionLink{margin-left:0;display:block;width:fit-content;padding-bottom:1px} .free-note:has(#collectionLink:not([hidden])){margin-top:7px} .vfoot:has(#viewerOffer:not([hidden])) [data-offer]{display:none}}
+@media(max-height:660px) and (orientation:portrait){.intro:has(#collectionLink:not([hidden])) .sub{display:none}}

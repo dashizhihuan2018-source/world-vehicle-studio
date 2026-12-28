@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; frame-src 'self'; worker-src 'self' blob:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>车辆试色 · 代码生成世界</title>
 <link rel="canonical" href="https://dashizhihuan2018-source.github.io/world-vehicle-studio/">
-<link rel="icon" href="../folio/mark.svg"><link rel="stylesheet" href="./world.css?v=4.2">
-<script src="./world.js?v=4.2" defer></script>
+<link rel="icon" href="../folio/mark.svg"><link rel="stylesheet" href="./world.css?v=4.3">
+<script src="./world.js?v=4.3" defer></script>
 </head>
 <body data-screen="top" data-topic="CL">
 <header><a class="mark" href="/code-generated-world/"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="10" ry="20"/><path d="M4 24h40M24 4v40M8 12q16 11 32 0M8 36q16-11 32 0"/><path d="M40 1l1.8 5.2L47 8l-5.2 1.8L40 15l-1.8-5.2L33 8l5.2-1.8Z" fill="currentColor" stroke="#0c3026"/></svg><span>代码生成世界</span></a>
@@ -18,7 +18,7 @@
  <img id="cover" class="landscape" hidden alt=""><video id="plume" class="landscape" loop muted playsinline preload="none" poster="/code-generated-world/cases/plates/12.webp" src="/code-generated-world/motion/12.mp4" aria-label="蜂鸟羽冠"></video>
  <div class="intro"><small>NANKONG　 /　 VEHICLE STUDIO</small>
  <h1 id="name">车辆试色</h1><div class="sub">113 辆车</div><p>从八个角度看车漆，把配色留在浏览器中。</p>
- <div class="buttons"><button class="primary" id="explore">全屏拖动　⛶</button><a class="more" href="#library">选择车辆　↓</a></div><span class="free-note" data-offer>限时免费 1 年</span></div>
+ <div class="buttons"><button class="primary" id="explore">全屏拖动　⛶</button><a class="more" href="#library">选择车辆　↓</a></div><div class="free-note"><span data-offer>限时免费 1 年</span><a id="collectionLink" hidden></a></div></div>
  <div class="byline"><div class="carousel"><div id="scenes" aria-label="首页场景"></div><button id="auto" aria-label="暂停轮播">Ⅱ</button></div><a class="credit" id="sceneLabel" href="#library"></a></div>
  <div class="directories" aria-label="专题索引"><a href="#library"><span>01<i>↘</i></span><strong>车辆目录</strong></a><a href="/code-generated-world/"><span>02<i>↗</i></span><strong>全部素材</strong></a><a href="/world-building-atlas/"><span>03<i>↗</i></span><strong>建筑图鉴</strong></a><a href="/world-plant-atlas/"><span>04<i>↗</i></span><strong>植被图鉴</strong></a><a href="/code-generated-world/#cases"><span>05<i>↗</i></span><strong>动态案例</strong></a></div>
 </section>
@@ -52,7 +52,7 @@
 <div id="colors" hidden><h3>车漆试色</h3><div id="palette"></div><div class="swatch"><input type="color" aria-label="自选车漆颜色" id="color" value="#326a5f"><input type="text" maxlength="7" aria-label="十六进制色值" id="hex" value="#326A5F"><button id="original">恢复原色</button></div>
 <div class="buttons"><button id="compare">对比原车</button><button id="save" class="primary">保存配色</button></div>
 <p id="hint" role="status">八个实渲视角可试色。配色仅保存在当前浏览器。</p></div>
-<div class="buttons" id="actions"><button id="copy">复制编号</button><a class="primary" id="ask">按编号联系　↗</a></div>
+<a id="assetOffer" hidden></a><div class="buttons" id="actions"><button id="copy">复制编号</button><a class="primary" id="ask">按编号联系　↗</a></div>
 <dl id="facts"></dl><div id="credit"></div></div></div>
 </dialog><dialog id="showroom" aria-labelledby="caption3d">
  <div id="viewport">
@@ -60,7 +60,7 @@
   <div class="vtools"><button id="fit">复位</button><button id="spin" aria-pressed="false">自动旋转</button><button id="light">深色背景</button><button id="about3d">作品详情</button><button id="expand">全屏</button><button id="end3d" autofocus>关闭 ×</button></div></div>
   <div id="port"></div><iframe hidden id="birdFrame" title="蜂鸟羽冠交互场景"></iframe>
   <div id="status3d"><div id="loading3d" role="status" hidden></div><button id="retry" hidden>重新加载</button></div>
-  <div class="vfoot"><span id="touchTips">拖动旋转　·　滚轮或双指缩放　·　右键或双指平移</span><span data-offer></span></div>
+  <div class="vfoot"><span id="touchTips">拖动旋转　·　滚轮或双指缩放　·　右键或双指平移</span><a id="viewerOffer" hidden></a><span data-offer></span></div>
  </div>
 </dialog>
-</body></html>
+<script defer src="./collection-r4.js?v=4.3"></script></body></html>
