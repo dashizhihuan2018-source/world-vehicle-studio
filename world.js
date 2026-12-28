@@ -17,7 +17,7 @@ let paused=reduced;
 function toggleHero(){
  if(topic)return;
  if(screenName==='cases'&&!hero.getAttribute('src'))hero.src='./motion/12.mp4';
- if(screenName!=='cases'||paused||document.hidden||dialog.open)hero.pause();
+ if(screenName!=='cases'||paused||document.hidden||dialog.open||showroom.open)hero.pause();
  else hero.play().catch(()=>{if(!document.hidden&&!dialog.open){paused=true;$('pause').textContent='播放';$('pause').setAttribute('aria-label','播放预览')}});
  $('pause').textContent=paused?'播放':'暂停';
  $('pause').setAttribute('aria-label',paused?'播放预览':'暂停播放');
@@ -27,7 +27,7 @@ document.addEventListener('visibilitychange',toggleHero);
 function syncURL(){
  const u=new URL(location.href);u.search='';u.hash=screenName==='top'&&!location.search?'':screenName;
  for(const [k,v] of Object.entries(state))if(v&&!(k==='page'&&v===1))u.searchParams.set(k,v);
- if(current){if(mode==='movie')u.searchParams.set('case',current.id);else{u.searchParams.set('asset',current.number);if(mode==='car')u.searchParams.set('paint','1')}}
+ if(current){if(fromGrid&&showroom.open)u.searchParams.set('view','3d');if(mode==='movie')u.searchParams.set('case',current.id);else{u.searchParams.set('asset',current.number);if(mode==='car')u.searchParams.set('paint','1')}}
  history.replaceState(null,'',u);
 }
 function readURL(){
@@ -83,13 +83,13 @@ function imagePath(r,i=0){return folder(r[0])+(r[3]?'views/'+r[0].slice(0,4)+'/'
 function precision(n){return n>=10000?(n/10000).toLocaleString('zh-CN',{maximumFractionDigits:1})+' 万面':n?fmt(n)+' 面':'体积素材'}
 function modelCard(r){
  const tag=Object.hasOwn(paint,r[0])?'试色':null;
- const b=card(r[1],categories[r[2]]+' · '+precision(r[8]),r[0],imagePath(r),()=>openItem(r[0]),tag);
- b.dataset.faces=r[8];b.title=r[1]+(r[8]?' · 网格三角面 '+fmt(r[8]):'');
+ const b=card(r[1],categories[r[2]]+' · '+precision(r[8]),r[0],imagePath(r),()=>openItem(r[0],true),tag);
+ b.dataset.faces=r[8];b.setAttribute('aria-label',r[1]+(free()?'，全屏查看 GLB':'，查看详情'));b.title=r[1]+(r[8]?' · 网格三角面 '+fmt(r[8]):'');
  return b;
 }
 function card(name,label,code,src,click,tag){
  const link=folder(code)!=='./',b=link?node('a'):button('',click);
- if(link)b.href=folder(code)+'?asset='+encodeURIComponent(code)+(code.startsWith('CL')?'&paint=1':'')+'#library';
+ if(link)b.href=folder(code)+'?asset='+encodeURIComponent(code)+'&view=3d'+(code.startsWith('CL')?'&paint=1':'')+'#library';
  b.className='card';b.dataset.id=code;b.title=name;
  const still=node('span',null,'still'),img=new Image();img.alt=name;img.loading='lazy';img.decoding='async';img.src=src;
  still.append(img);const meta=node('small',label);meta.append(node('em',code));
@@ -116,6 +116,8 @@ const canvas=$('paint'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 let pixels,limits,selected='',compare=false;
 function notice(text){$('busy').textContent=text;$('busy').hidden=!text}
 function open(a,type){
+ $('open3d').hidden=type==='movie'&&a.id!=='12';
+ $('open3d').textContent=type==='movie'?'全屏拖动 ⛶':'全屏 GLB ⛶';
  ++revision;mode=type;current=a;slide=0;pixels=limits=null;compare=false;selected='';
  $('image').hidden=type!=='still';canvas.hidden=type!=='car';$('film').hidden=type!=='movie';
  $('colors').hidden=type!=='car';$('actions').hidden=type==='movie';
@@ -146,7 +148,7 @@ function addNotes(line){
  p.append(line.slice(last));$('credit').append(p);
 }
 function fact(label,value,unit=''){if(value!=null&&value!=='')$('facts').append(node('dt',label),node('dd',value+unit))}
-async function openItem(id){
+async function openItem(id,direct=false){
  const n=aliases[id]||id,r=items.get(n);if(!r){$('notice').hidden=false;$('notice').textContent='此编号已停用或未收录。';visit('library');return}
  const k=n.slice(0,4),rev=++revision;
  try{
@@ -155,6 +157,7 @@ async function openItem(id){
   const a=cache.get(k)[n];
   const vehicle=Object.hasOwn(paint,n);
   open(a,vehicle?'car':'still');
+  if(direct&&free()){exhibit(n,a.name,true);syncURL()}
   if(id!==n)$('number').textContent+='　原编号 '+id;
   if(vehicle){
    try{const color=localStorage.getItem('world.paint.'+n);if(/^#[0-9a-f]{6}$/i.test(color))selected=color}catch{}
@@ -169,7 +172,8 @@ async function openItem(id){
   if(a.modifier)addNotes(String(a.modifier));
   for(const line of a.notes||[])addNotes(line);
   if(vehicle)addNotes('配色为浏览器中的实渲图试色效果，局部材质及反光可能存在色差。');
-  if(a.views>1)addNotes('仅供在线预览，图中各视角来自同一模型。');
+  addNotes(r[8]?'三维预览使用轻量 GLB，面数为原模型统计。':'三维预览为体积密度等值面，未包含原始体数据。');
+  addNotes(free()?'在线查看限时免费 1 年，至 2027 年 12 月 28 日。原作许可与署名见上方。':'本期限免已结束，仍可浏览实渲图。');
   $('ask').href='mailto:archseuyang@163.com?subject='+encodeURIComponent('作品咨询 · '+n+' '+a.name)+'&body='+encodeURIComponent('南空你好，\n我想了解 '+n+' '+a.name+'。\n用途和范围：\n使用期限：\n');
  }catch(err){console.error(err);$('notice').hidden=false;$('notice').textContent='详情暂时不可用，请刷新重试。'}
 }
@@ -193,7 +197,7 @@ async function setView(v){
   if(rev===revision)notice('');
  }catch(e){if(rev===revision)notice('视角读取失败，请重试。')}
 }
-dialog.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||mode==='movie')return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();setView(slide+(e.key==='ArrowRight'?1:-1))}});
+dialog.addEventListener('keydown',e=>{if(showroom.open||e.target.tagName==='INPUT'||mode==='movie')return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();setView(slide+(e.key==='ArrowRight'?1:-1))}});
 let start=null;
 const rail=$('reel');
 if(!topic)$('backward').onclick=()=>rail.scrollBy({left:-rail.clientWidth*.8,behavior:reduced?'instant':'smooth'});
@@ -253,7 +257,7 @@ function visit(id,save=true,instant=false){
  }
  for(const s of screens)s.inert=s!==dest;
  book.scrollTo({top:dest.offsetTop,behavior:instant||reduced?'instant':'smooth'});
- if(save&&ready)syncURL();
+ if(save&&ready)syncURL();tour();
  toggleHero();
 }
 function step(delta){
@@ -263,7 +267,7 @@ function step(delta){
  const dest=screens[screens.indexOf($(screenName))+delta];
  if(dest)visit(dest.id);
 }
-function blocked(){return dialog.open||filters.open||menu.getAttribute('aria-expanded')==='true'||!!document.fullscreenElement}
+function blocked(){return showroom.open||dialog.open||filters.open||menu.getAttribute('aria-expanded')==='true'||!!document.fullscreenElement}
 let lastEvent=-1e3,lastTurn=-1e3,sum=0,coasting=false;
 window.addEventListener('wheel',e=>{
  if(blocked()||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.target.matches('select:focus,input[type=number]:focus'))return;
@@ -312,6 +316,118 @@ $('reset').onclick=()=>reset();
 filters.addEventListener('close',toggleHero);filters.addEventListener('click',e=>{if(e.target===filters){const r=filters.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)filters.close()}});
 new ResizeObserver(()=>{fit();book.scrollTo({top:$(screenName).offsetTop,behavior:'instant'})}).observe(book);
 fit();
+// Copyright © 2026 Nankong. 保留所有权利
+const showroom=$('showroom'),port=$('port'),surface=$('viewport'),busy3d=$('loading3d');
+const libraryPath='/code-generated-world/gallery-r4/';
+const until=Date.parse('2027-12-29T00:00:00+08:00');
+let generation=0,engine=null,entry3d=null,loop3d=false,fromGrid=false,lastTarget=null;
+const free=()=>Date.now()<until;
+function labelOffer(){
+ for(const el of document.querySelectorAll('[data-offer]'))el.textContent=free()?'限时免费 1 年　·　至 2027.12.28':'本期限免已结束';
+ $('open3d').disabled=!free();
+ document.body.classList.toggle('ended',!free());if(!free()&&showroom.open)end3d();
+}
+function spin3d(v){
+ loop3d=v;engine?.spin(v);$('spin').setAttribute('aria-pressed',String(v));$('spin').textContent=v?'停止旋转':'自动旋转';
+}
+function status3d(msg){busy3d.textContent=msg;busy3d.hidden=!msg}
+function end3d(){
+ if(document.fullscreenElement===surface)document.exitFullscreen()?.catch(()=>{});
+ if(showroom.open)showroom.close();
+}
+showroom.addEventListener('close',()=>{
+ ++generation;engine?.clear();$('birdFrame').removeAttribute('src');$('birdFrame').hidden=true;port.hidden=false;
+ if(fromGrid&&dialog.open)dialog.close();
+ fromGrid=false;if(dialog.open)syncURL();lastTarget?.focus({preventScroll:true});entry3d=null;
+ toggleHero();tour();
+});
+showroom.oncancel=e=>{e.preventDefault();end3d()};
+$('end3d').onclick=end3d;
+$('about3d').onclick=()=>{fromGrid=false;end3d()};
+$('fit').onclick=()=>{if(entry3d==='bird')$('birdFrame').src=libraryPath+'bird/index.html?procbranch';else{spin3d(false);engine?.fit()}};
+$('spin').onclick=()=>spin3d(!loop3d);
+$('expand').onclick=()=>{
+ if(document.fullscreenElement===surface)document.exitFullscreen().catch(()=>{});
+ else if(surface.requestFullscreen)surface.requestFullscreen().catch(()=>{$('expand').hidden=true});
+};
+document.addEventListener('fullscreenchange',()=>{$('expand').textContent=document.fullscreenElement===surface?'退出全屏':'全屏'});
+function modelURL(id){return id==='tank'?libraryPath+'tank.glb':'/'+(projects[id.slice(0,2)]||'world-field-guide')+'/models-r4/'+id.slice(0,4)+'/'+id+'.glb'}
+async function exhibit(id,name,direct=false,fullscreen=false){
+ $('light').hidden=id==='bird';
+ $('touchTips').textContent=id==='bird'?'拖动改变视角　·　蜂鸟羽冠实时场景':'拖动旋转　·　滚轮或双指缩放　·　右键或双指平移';
+ const ticket=++generation;
+ lastTarget=document.activeElement;entry3d=id;fromGrid=direct;
+ $('caption3d').textContent=name;
+ const isBird=id==='bird',isTank=id==='tank',iso=!isBird&&!isTank&&items.get(id)?.[8]===0;
+ $('kind3d').textContent=isBird?'蜂鸟羽冠 · Theo Tillberg / MIT · 实时场景':isTank?'独立建模 · 外形示意 · 非原车文件':id+(iso?' · 体积密度等值面':' · 轻量 GLB');
+ $('expand').hidden=!document.fullscreenEnabled;$('about3d').hidden=!dialog.open;
+ $('about3d').textContent=id.startsWith('CL')?'详情与试色':'作品详情';
+ $('spin').hidden=isBird;$('spin').disabled=true;$('fit').disabled=true;
+ $('spin').setAttribute('aria-pressed','false');$('spin').textContent='自动旋转';loop3d=false;
+ $('retry').hidden=true;$('birdFrame').hidden=!isBird;port.hidden=isBird;
+ if(!showroom.open)showroom.showModal();toggleHero();tour();
+ if(!free()){status3d('本期限免已结束，仍可浏览图鉴与实渲。');return}
+ if(fullscreen&&document.fullscreenEnabled&&!document.fullscreenElement)surface.requestFullscreen().catch(()=>{});
+ status3d('正在加载三维预览…');
+ if(isBird){
+  const b=$('birdFrame');
+  b.onload=()=>{if(generation!==ticket)return;
+   $('fit').disabled=false;status3d('');
+   b.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')end3d()});
+   b.contentWindow.addEventListener('error',()=>status3d('请开启浏览器 WebGL 以查看实时场景。'));
+  };
+  b.src=libraryPath+'bird/index.html?procbranch';return;
+ }
+ try{
+  engine=await import('/code-generated-world/gallery-r4/engine.js');
+  if(ticket!==generation)return;
+  const ok=await engine.show(port,modelURL(id),id,()=>spin3d(false));
+  if(!ok||ticket!==generation)return;
+  status3d('');$('spin').disabled=false;$('fit').disabled=false;
+ }catch(err){
+  if(ticket!==generation)return;
+  console.warn('预览未就绪',id,err.message);
+  status3d('三维加载失败。请检查网络和浏览器的 WebGL 支持。');
+  $('retry').hidden=false;$('retry').onclick=()=>exhibit(id,name,direct);
+ }
+}
+$('open3d').onclick=()=>{if(current)exhibit(mode==='movie'?'bird':current.number,mode==='movie'?'蜂鸟':current.name,false,true)};
+const covers=[
+ ['bird','蜂鸟','蜂鸟羽冠 · Theo Tillberg / MIT',''],
+ ['JZ0191','新文科楼','新文科楼 · 东南大学 C17','JZ'],
+ ['SM0059','法国梧桐','法国梧桐 · 南京','SM'],
+ ['tank','坦克 400','坦克 400 · 原车实渲 / 知末 1172510585','CL']
+];
+const photo=$('cover'),bird=$('plume'),picker=$('scenes');
+let pick=topic?covers.findIndex(r=>r[3]===topic):0,tourTimer=0,tourPaused=reduced;
+function selectCover(n){
+ pick=(n+4)%4;
+ const [id,title,credit,code]=covers[pick];
+ for(const [i,b] of [...picker.children].entries())b.setAttribute('aria-pressed',String(i===pick));
+ $('sceneLabel').textContent=credit+'　↗';$('top').dataset.scene=id;
+ if(code)photo.src=libraryPath+code+'.webp';
+ photo.hidden=!code;bird.hidden=!!code;
+ $('explore').textContent=id==='tank'?'全屏看示意模型　⛶':'全屏拖动　⛶';
+ $('sceneLabel').href=id==='bird'?'/code-generated-world/?case=12#cases':id==='tank'?'https://3d.znzmo.com/3dmoxing/1172510585.html':'/'+projects[id.slice(0,2)]+'/?asset='+id+'#library';
+ tour();
+}
+function tour(){
+ clearTimeout(tourTimer);
+ const active=screenName==='top'&&!showroom.open&&!dialog.open&&!document.hidden;
+ if(active&&!pick&&!tourPaused)bird.play().catch(()=>{});else bird.pause();
+ if(active&&!tourPaused)tourTimer=setTimeout(()=>selectCover(pick+1),8500);
+ $('auto').textContent=tourPaused?'▶':'Ⅱ';$('auto').setAttribute('aria-label',tourPaused?'开始轮播':'暂停轮播');
+}
+$('auto').onclick=()=>{tourPaused=!tourPaused;tour()};
+for(const [i,entry] of covers.entries()){
+ const b=button(entry[1],()=>{tourPaused=true;selectCover(i)});
+ picker.append(b)
+}
+$('explore').onclick=()=>exhibit(covers[pick][0],covers[pick][1],false,true);
+document.addEventListener('visibilitychange',()=>{tour();labelOffer()});
+selectCover(pick);labelOffer();setInterval(labelOffer,30000);
+$('light').onclick=()=>{surface.dataset.light=surface.dataset.light==='night'?'day':'night';$('light').textContent=surface.dataset.light==='night'?'浅色背景':'深色背景'};
+
 const entryParams=new URLSearchParams(location.search);
 const entry=location.hash.slice(1);
 visit(screens.includes($(entry))?entry:entryParams.has('case')&&!topic?'cases':location.search?'library':'top',false,true);
@@ -335,6 +451,6 @@ async function startApp(){
  readURL();fit();ready=true;update(false,false);
 
  const p=new URLSearchParams(location.search),id=p.get('asset')||p.get('id')||p.get('number'),c=cases.find(x=>x.id===p.get('case'));
- if(c){visit('cases',false,true);film(c)}else if(id){visit('library',false,true);await openItem(id.toUpperCase())}
+ if(c){visit('cases',false,true);film(c)}else if(id){visit('library',false,true);await openItem(id.toUpperCase(),p.get('view')==='3d')}
 }
 startApp().catch(err=>{console.error(err);$('count').textContent='图鉴加载失败，请刷新重试。'});

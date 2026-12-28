@@ -4,22 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="author" content="Nankong"><meta name="referrer" content="no-referrer">
 <meta name="description" content="选择车辆，在八个视角中比较颜色，配色保存在当前浏览器。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; frame-src 'self'; worker-src 'self' blob:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>车辆试色 · 代码生成世界</title>
 <link rel="canonical" href="https://dashizhihuan2018-source.github.io/world-vehicle-studio/">
-<link rel="icon" href="../folio/mark.svg"><link rel="stylesheet" href="./world.css?v=3.1">
-<script src="./world.js?v=3.1" defer></script>
+<link rel="icon" href="../folio/mark.svg"><link rel="stylesheet" href="./world.css?v=4.2">
+<script src="./world.js?v=4.2" defer></script>
 </head>
 <body data-screen="top" data-topic="CL">
 <header><a class="mark" href="/code-generated-world/"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="10" ry="20"/><path d="M4 24h40M24 4v40M8 12q16 11 32 0M8 36q16-11 32 0"/><path d="M40 1l1.8 5.2L47 8l-5.2 1.8L40 15l-1.8-5.2L33 8l5.2-1.8Z" fill="currentColor" stroke="#0c3026"/></svg><span>代码生成世界</span></a>
  <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="菜单"><i></i><i></i></button><nav id="nav" aria-label="主导航"><a href="/code-generated-world/">返回总库 ↗</a><a href="#top">首页</a><a href="#library">车辆目录</a><a href="/code-generated-world/#cases">动态案例</a><a href="#contact-info">联系南空</a></nav></header>
 <main id="book">
 <section id="top" aria-labelledby="name">
- <img class="landscape" src="./cover-r3.webp" alt="" fetchpriority="high">
+ <img id="cover" class="landscape" hidden alt=""><video id="plume" class="landscape" loop muted playsinline preload="none" poster="/code-generated-world/cases/plates/12.webp" src="/code-generated-world/motion/12.mp4" aria-label="蜂鸟羽冠"></video>
  <div class="intro"><small>NANKONG　 /　 VEHICLE STUDIO</small>
  <h1 id="name">车辆试色</h1><div class="sub">113 辆车</div><p>从八个角度看车漆，把配色留在浏览器中。</p>
- <div class="buttons"><a class="primary" href="#library">选择车辆　↓</a><a class="more" href="?asset=CL0013&amp;paint=1#library">给封面车试色　↗</a></div></div>
- <div class="byline"><a href="#library"><i>↓</i> 向下浏览</a><a class="credit" href="?asset=CL0013#library" title="封面实渲 · 模型信息与许可">路虎卫士 110　/　meeww · CC BY 4.0　↗</a></div>
+ <div class="buttons"><button class="primary" id="explore">全屏拖动　⛶</button><a class="more" href="#library">选择车辆　↓</a></div><span class="free-note" data-offer>限时免费 1 年</span></div>
+ <div class="byline"><div class="carousel"><div id="scenes" aria-label="首页场景"></div><button id="auto" aria-label="暂停轮播">Ⅱ</button></div><a class="credit" id="sceneLabel" href="#library"></a></div>
  <div class="directories" aria-label="专题索引"><a href="#library"><span>01<i>↘</i></span><strong>车辆目录</strong></a><a href="/code-generated-world/"><span>02<i>↗</i></span><strong>全部素材</strong></a><a href="/world-building-atlas/"><span>03<i>↗</i></span><strong>建筑图鉴</strong></a><a href="/world-plant-atlas/"><span>04<i>↗</i></span><strong>植被图鉴</strong></a><a href="/code-generated-world/#cases"><span>05<i>↗</i></span><strong>动态案例</strong></a></div>
 </section>
 <section id="library" aria-label="车辆目录">
@@ -34,9 +34,9 @@
 </section>
 
 <section id="contact-info" aria-label="联系南空"><div>
- <small>NANKONG　 /　 CONTACT</small><h2>合作与下载申请</h2><p>请在邮件中写明作品编号、用途、范围和期限。<br>第三方作品沿用原许可，署名与来源见各作品详情。</p>
+ <small>NANKONG　 /　 CONTACT</small><h2>合作与使用申请</h2><p>请在邮件中写明作品编号、用途、范围和期限。<br>三维预览不含私库原件，第三方作品沿用原许可。</p>
  <a class="email" href="mailto:archseuyang@163.com">archseuyang@163.com　↗</a></div>
- <footer><span>Copyright © 2026 Nankong. 保留所有权利</span><a href="../#sites">更多作品 ↗</a><a href="#top">回到首页 ↑</a></footer>
+ <footer><span>Copyright © 2026 Nankong. 保留所有权利</span><a href="/world-field-guide/">场景索引 ↗</a><a href="../#sites">更多作品 ↗</a><a href="#top">回到首页 ↑</a></footer>
 </section></main>
 <dialog id="filters" aria-labelledby="filter-title">
 <div class="bar"><h2 id="filter-title">筛选素材</h2><button id="cancel" aria-label="关闭筛选">关闭　×</button></div>
@@ -45,7 +45,7 @@
 <div class="row selects"><select id="special" aria-label="专题" hidden><option value="">全部专题</option></select><select id="set" hidden aria-label="按用途筛选"></select><select id="place" hidden aria-label="按城市筛选"></select></div>
 <div class="buttons"><button id="reset">重置</button><button id="apply" class="primary">查看结果</button></div></div></dialog>
 <dialog id="detail" aria-labelledby="title">
-<div class="bar"><span id="number"></span><button id="close" aria-label="关闭">关闭　×</button></div>
+<div class="bar"><span id="number"></span><button id="open3d">全屏 GLB ⛶</button><button id="close" aria-label="关闭">关闭　×</button></div>
 <div class="layout"><div id="visual"><div class="stage"><img id="image" alt=""><canvas id="paint" width="768" height="518" hidden></canvas><video id="film" controls playsinline muted loop hidden></video><span id="busy" hidden></span></div>
 <div id="angles"></div></div>
 <div class="panel"><h2 id="title"></h2><p id="description"></p>
@@ -54,4 +54,13 @@
 <p id="hint" role="status">八个实渲视角可试色。配色仅保存在当前浏览器。</p></div>
 <div class="buttons" id="actions"><button id="copy">复制编号</button><a class="primary" id="ask">按编号联系　↗</a></div>
 <dl id="facts"></dl><div id="credit"></div></div></div>
-</dialog></body></html>
+</dialog><dialog id="showroom" aria-labelledby="caption3d">
+ <div id="viewport">
+  <div class="vbar"><div><div id="caption3d"></div><span id="kind3d"></span></div>
+  <div class="vtools"><button id="fit">复位</button><button id="spin" aria-pressed="false">自动旋转</button><button id="light">深色背景</button><button id="about3d">作品详情</button><button id="expand">全屏</button><button id="end3d" autofocus>关闭 ×</button></div></div>
+  <div id="port"></div><iframe hidden id="birdFrame" title="蜂鸟羽冠交互场景"></iframe>
+  <div id="status3d"><div id="loading3d" role="status" hidden></div><button id="retry" hidden>重新加载</button></div>
+  <div class="vfoot"><span id="touchTips">拖动旋转　·　滚轮或双指缩放　·　右键或双指平移</span><span data-offer></span></div>
+ </div>
+</dialog>
+</body></html>

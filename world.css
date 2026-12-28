@@ -93,7 +93,7 @@ figcaption button{border:1px solid #fff6d97f;padding:6px 18px}
 .reel .card{flex:0 0 calc((100% - 80px)/6);scroll-snap-align:start}
 .reel .card small{color:#b7c8bd}.reel .still{background:#0c322b}.reel img{object-fit:cover;mix-blend-mode:normal}
 #contact-info{justify-content:center;color:var(--ivory);background:var(--forest)}
-#contact-info:before{content:'';background:linear-gradient(90deg,#051f1bec,#092a21b0 50%,#0620195e),url('./cover-r3.webp') 70% 50%/cover}
+#contact-info:before{content:'';background:linear-gradient(90deg,#051f1bec,#092a21b0 50%,#0620195e),url('/code-generated-world/gallery-r4/JZ.webp') 70% 50%/cover}
 #contact-info h2{font-size:clamp(36px,5vw,96px);margin:3vh 0}
 #contact-info p{line-height:2.1;margin-bottom:4vh}
 .email{font:clamp(18px,2vw,40px) var(--serif);color:var(--gold)}
@@ -208,7 +208,7 @@ h1{font-size:clamp(38px,11.1vw,8.9vh);margin:1.1dvh 0}
 .byline{font-size:12px;padding-bottom:1.6dvh}
 .byline i{font-size:14px;margin-right:2px}
 .credit{font-size:clamp(10px,2.56vw,12px);letter-spacing:0}
-#contact-info:before{background-image:linear-gradient(0deg,#061f1cf5 34%,#061f1c52),url('./cover-r3.webp')}
+#contact-info:before{background-image:linear-gradient(0deg,#061f1cf5 34%,#061f1c52),url('/code-generated-world/gallery-r4/JZ.webp')}
 }
 @media(max-width:550px){
 .heading{gap:7px}
@@ -277,4 +277,99 @@ h2{line-height:1.45}
 @media(max-aspect-ratio:1/1){
 [data-topic] .landscape{height:min(64%,115vw);object-position:84% 45%;mask-image:linear-gradient(#000 74%,transparent)}
 [data-topic=SM] .landscape{object-position:88% 45%}
+}
+
+/* Copyright © 2026 Nankong. 保留所有权利 */
+#top[data-scene=bird]{background:#0a3023}
+#plume{left:auto;right:0;width:68%;object-position:52% 48%;mask-image:linear-gradient(90deg,transparent,black 33%)}
+#top[data-scene=bird]:after{background:linear-gradient(0deg,#021410f2,transparent 41%),linear-gradient(90deg,#061e1bd9,#06231e8a 37%,transparent 66%)}
+.intro .buttons{gap:2vw;margin-top:3dvh}
+.free-note{display:block;font:14px/1.45 "PingFang SC",sans-serif;margin-top:1.6vh;letter-spacing:.07em;color:var(--gold)}
+.carousel,#scenes,.vtools,.vbar,.vfoot,.stagebar{display:flex;align-items:center}
+.carousel{gap:1.6vw}.byline{padding:0 0 2.3vh}.carousel button{color:#e5e7d9;font-size:15px;padding:10px 0;letter-spacing:.04em}
+#scenes{gap:2vw}
+#scenes button{border-bottom:1px solid #fff3;position:relative}
+#scenes [aria-pressed=true],#scenes button:hover{color:var(--gold);border-color:currentColor}
+#auto{color:var(--gold);font:16px/1 var(--mono);min-width:25px}
+#sceneLabel{background:#061f1c59;padding:6px 9px;border-radius:2px}
+#grid .card:after{content:"GLB　⛶";position:absolute;right:7px;top:7px;padding:4px 7px;color:var(--ivory);background:#0b3026cc;font:11px/1.35 var(--mono);letter-spacing:.02em;pointer-events:none}
+body.ended #grid .card:after{display:none}
+#grid .card:has(.tag):after{top:8px}
+#detail .bar{gap:8px}
+#detail .bar #open3d{margin-left:auto;color:#102e25;background:var(--gold);padding:7px 14px;border-radius:3px;font-size:14px;font-weight:600}
+#detail .bar #close{margin-left:10px}
+#showroom{margin:0;padding:0;border:0;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0;overflow:hidden;background:#09231d;color:var(--ivory)}
+#viewport{background:#09231d;position:relative;height:100%;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#viewport:fullscreen{width:100vw;height:100vh}
+.vbar,.vfoot{justify-content:space-between;gap:14px;padding:16px 3.6vw}
+.vbar{padding-top:max(13px,env(safe-area-inset-top))}
+.vfoot{padding-bottom:max(15px,env(safe-area-inset-bottom));font-size:13px;color:#dfdfcb;letter-spacing:.04em}
+.vfoot [data-offer]{color:var(--gold)}
+.vbar>div:first-child{min-width:0}
+#caption3d{letter-spacing:.03em;font:600 clamp(19px,1.9vw,33px)/1.45 var(--serif);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#kind3d{font-size:12px;letter-spacing:.05em;color:var(--gold)}
+.vtools{gap:clamp(10px,1.6vw,34px);font-size:14px}
+.vtools button{padding:8px 3px;min-height:40px}
+.vtools button:hover,.vtools button[aria-pressed=true]{color:var(--gold)}
+#end3d,#retry{padding:8px 15px;background:var(--gold);color:var(--night);border-radius:3px;font-weight:600}
+#port,#birdFrame{display:block;border:0;min-height:0;width:100%;height:100%;position:relative;background:radial-gradient(ellipse at 50% 40%,#fbfaf0,#cfdbd2)}
+#port canvas{width:100%;height:100%;touch-action:none;cursor:grab}
+#port canvas:active{cursor:grabbing}
+#viewport[data-light=night] #port{background:radial-gradient(ellipse at top,#416463,#0d1c21)}
+#status3d{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:15px}
+#loading3d{color:var(--ivory);background:#09231ded;padding:13px 22px;font-size:14px;white-space:normal}
+#contact-info:before{background-image:linear-gradient(90deg,#051f1bec,#092a21b0 50%,#0620195e),url('/code-generated-world/gallery-r4/JZ.webp')}
+@media(max-aspect-ratio:1/1){
+ #top #plume{width:100%;height:58%;mask-image:linear-gradient(black 72%,transparent)}
+ #top[data-scene=bird]:after{background:linear-gradient(0deg,#061f1c 37%,transparent 58%)}
+ .intro{margin-bottom:1.7dvh}
+ .intro .buttons{gap:5vw;margin-top:1.9vh;font-size:14px}
+ .free-note{font-size:12px;margin-top:1.4vh}
+ .byline{align-items:flex-start;flex-direction:column;gap:1.1vh;padding-bottom:1.4vh}
+ #sceneLabel{background:none;padding:0;font-size:11px}
+ .carousel{width:100%;justify-content:space-between}
+ #scenes{gap:5vw}#scenes button{font-size:clamp(12px,3.55vw,16px);padding:4px 0}
+ .directories a{padding-bottom:max(2.6vh,env(safe-area-inset-bottom))}
+ #top #cover{height:min(59%,116vw);object-position:84% 45%;mask-image:linear-gradient(black 70%,transparent)}
+}
+@media(max-width:830px){
+ .vbar{flex-wrap:wrap;gap:4px;padding-bottom:6px}
+ .vbar>div:first-child{width:100%;padding-right:65px}
+ #kind3d{font-size:11px}
+ .vtools{gap:10px;justify-content:space-between;width:100%;font-size:13px}
+ #end3d{position:absolute;top:max(13px,env(safe-area-inset-top));right:3vw;padding:6px 11px}
+ .vfoot{flex-wrap:wrap;gap:5px;font-size:12px;padding-top:9px}
+ #detail .bar{font-size:12px}
+ #detail #number{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #detail .bar #open3d{font-size:13px;padding:7px 10px}
+ #detail .bar #close{margin-left:0}
+ #grid .card:after{font-size:10px;padding:3px 5px;top:6px;right:6px}
+}
+@media(max-width:550px){
+ #library .tools{gap:7px}.intro .primary{padding:9px 13px}
+ #grid .card:after{content:"GLB ⛶"}
+}
+@media(max-height:720px) and (max-aspect-ratio:1/1){
+ .intro p{display:none}#top #cover,#top #plume{height:51%}
+ .intro h1{font-size:10vw;margin:.6dvh 0}
+ .intro .buttons{font-size:13px;margin-top:1.2dvh}
+ .intro .buttons a{padding-block:5px}.free-note{font-size:11px}
+ .intro small{font-size:10px}.byline{gap:.6vh}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .vbar{flex-wrap:nowrap;gap:8px;padding:5px 2vw}
+ .vbar>div:first-child{width:auto;padding:0}
+ #kind3d{font-size:10px}#caption3d{font-size:16px}
+ .vtools{width:auto;font-size:12px;gap:9px}
+ #end3d{position:static;padding:5px 9px}
+ .vfoot{padding:5px 2vw;font-size:10px}
+ .carousel button{font-size:12px;padding:3px 0}
+ .free-note{font-size:11px;margin-top:4px}
+ #sceneLabel{padding:0}
+}
+@media(max-aspect-ratio:1/1){
+ #top[data-scene=JZ0191] #cover{height:min(58%,109vw);object-position:95% 45%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .vtools{gap:6px;font-size:11px}.vfoot{gap:4px}.vbar>div:first-child{max-width:31vw}
 }
