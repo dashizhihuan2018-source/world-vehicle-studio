@@ -8,17 +8,18 @@
 <title>车辆试色 · 代码生成世界</title>
 <link rel="canonical" href="https://dashizhihuan2018-source.github.io/world-vehicle-studio/">
 <link rel="icon" href="../folio/mark.svg"><link rel="stylesheet" href="./world.css?v=4.3">
-<script src="./world.js?v=tags-20261231b" defer></script>
+<link rel="stylesheet" href="/code-generated-world/panels.css?v=hd6">
+<script src="./world.js?v=hd6-273" defer></script>
 </head>
 <body data-screen="top" data-topic="CL">
 <header><a class="mark" href="/code-generated-world/"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="10" ry="20"/><path d="M4 24h40M24 4v40M8 12q16 11 32 0M8 36q16-11 32 0"/><path d="M40 1l1.8 5.2L47 8l-5.2 1.8L40 15l-1.8-5.2L33 8l5.2-1.8Z" fill="currentColor" stroke="#0c3026"/></svg><span>代码生成世界</span></a>
- <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="菜单"><i></i><i></i></button><nav id="nav" aria-label="主导航"><a href="/code-generated-world/">返回总库 ↗</a><a href="#top">首页</a><a href="#library">车辆目录</a><a href="/code-generated-world/#cases">动态案例</a><a href="#contact-info">联系南空</a></nav></header>
+ <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="菜单"><i></i><i></i></button><nav id="nav" aria-label="主导航"><a href="/code-generated-world/">返回总库 ↗</a><a href="#top">首页</a><a href="#library">车辆目录</a><a href="#categories" id="navCategories">分类清单</a><a href="/code-generated-world/#cases">动态案例</a><a href="#usage" id="navHelp">使用说明</a><a href="#contact-info">合作联系</a></nav></header>
 <main id="book">
 <section id="top" aria-labelledby="name">
  <img id="cover" class="landscape" hidden alt=""><video id="plume" class="landscape" loop muted playsinline preload="none" poster="/code-generated-world/cases/plates/12.webp" src="/code-generated-world/motion/12.mp4" aria-label="蜂鸟羽冠"></video>
  <div class="intro"><small>NANKONG　 /　 VEHICLE STUDIO</small>
  <h1 id="name">车辆试色</h1><div class="sub">113 辆车</div><p>从八个角度看车漆，把配色留在浏览器中。</p>
- <div class="buttons"><button class="primary" id="explore">全屏拖动　⛶</button><a class="more" href="#library">选择车辆　↓</a></div><div class="free-note"><span data-offer>限时免费 1 年</span><a id="collectionLink" hidden></a></div></div>
+ <div class="buttons"><button class="primary" id="explore">全屏拖动　⛶</button><a class="more" href="#library">选择车辆　↓</a></div><div class="free-note"><span data-offer>原创限免一年 · 禁止商用</span><a id="collectionLink" hidden></a></div></div>
  <div class="byline"><div class="carousel"><div id="scenes" aria-label="首页场景"></div><button id="auto" aria-label="暂停轮播">Ⅱ</button></div><a class="credit" id="sceneLabel" href="#library"></a></div>
  <div class="directories" aria-label="专题索引"><a href="#library"><span>01<i>↘</i></span><strong>车辆目录</strong></a><a href="/code-generated-world/"><span>02<i>↗</i></span><strong>全部素材</strong></a><a href="/world-building-atlas/"><span>03<i>↗</i></span><strong>建筑图鉴</strong></a><a href="/world-plant-atlas/"><span>04<i>↗</i></span><strong>植被图鉴</strong></a><a href="/code-generated-world/#cases"><span>05<i>↗</i></span><strong>动态案例</strong></a></div>
 </section>
@@ -33,14 +34,31 @@
  <noscript>请启用 JavaScript 以浏览图鉴。</noscript>
 </section>
 
-<section id="contact-info" aria-label="联系南空"><div>
- <small>NANKONG　 /　 CONTACT</small><h2>合作与使用申请</h2><p>请在邮件中写明作品编号、用途、范围和期限。<br>三维预览不含私库原件，第三方作品沿用原许可。</p>
+<section id="contact-info" aria-label="合作联系"><div>
+ <small>NANKONG　 /　 CONTACT</small><h2>合作联系</h2><p>请在邮件中写明作品编号、用途、范围和期限。<br>南空原创模型禁止商用，个人非商用使用不受影响。</p>
  <a class="email" href="mailto:archseuyang@163.com">archseuyang@163.com　↗</a></div>
  <footer><span>Copyright © 2026 Nankong. 保留所有权利</span><a href="/world-field-guide/">场景索引 ↗</a><a href="../#sites">更多作品 ↗</a><a href="#top">回到首页 ↑</a></footer>
 </section></main>
+<dialog id="directory" aria-labelledby="directoryTitle">
+ <div class="bar"><h2 id="directoryTitle">分类清单</h2><button data-close aria-label="关闭分类清单">关闭　×</button></div>
+ <div class="fields">
+  <div id="crumbs" aria-label="返回上级分类"></div>
+  <div id="branches" aria-live="polite">正在读取分类…</div>
+  <div class="buttons"><button id="branchAll" class="primary">查看全部</button></div>
+ </div>
+</dialog>
+<dialog id="help" aria-labelledby="usageTitle">
+ <div class="bar"><h2 id="usageTitle">使用说明</h2><button data-close aria-label="关闭使用说明">关闭　×</button></div>
+ <div class="fields">
+  <h3>找素材</h3><p>打开分类清单，逐层点选，或在任一级查看全部。进入图鉴后可叠加场景和关键词。输入「东大 新文科楼」同时匹配两个词，输入「#叉车」精确查标签，也能直接搜编号。点「重置」清除条件。</p>
+  <h3>看模型与下载</h3><p>拖动旋转，滚轮或双指缩放。点「作品详情」查看分类、作者和许可。下载的高精度 GLB 包含贴图，可导入 Blender。云雾体积请用 OpenVDB 打开。英伟达模型请在官方目录下载完整的 USD 文件夹和依赖。</p>
+  <h3>个人使用与版权</h3><p>南空原创模型限免一年，至北京时间 2027 年 12 月 30 日结束。免登录下载，禁止商用。已下载模型可继续用于个人非商用创作。南空保留版权。第三方素材及数据按各自原许可使用，署名及来源见详情。</p>
+  <div class="buttons"><button id="helpContact">合作联系</button><button class="primary" id="helpBrowse">分类清单　→</button></div>
+ </div>
+</dialog>
 <dialog id="filters" aria-labelledby="filter-title">
 <div class="bar"><h2 id="filter-title">筛选素材</h2><button id="cancel" aria-label="关闭筛选">关闭　×</button></div>
-<div class="fields">
+<div class="fields"><h3>分类</h3><div class="row"><button id="uncategorize">全部分类</button><button id="categoryChoice">分类清单</button></div>
 <h3>场景</h3><div class="row" id="collections" aria-label="按场景筛选"></div>
 <div class="row selects"><select id="special" aria-label="专题" hidden><option value="">全部专题</option></select><select id="set" hidden aria-label="按用途筛选"></select><select id="place" hidden aria-label="按城市筛选"></select></div>
 <div class="buttons"><button id="reset">重置</button><button id="apply" class="primary">查看结果</button></div></div></dialog>
@@ -48,11 +66,11 @@
 <div class="bar"><span id="number"></span><button id="open3d">全屏 GLB ⛶</button><button id="close" aria-label="关闭">关闭　×</button></div>
 <div class="layout"><div id="visual"><div class="stage"><img id="image" alt=""><canvas id="paint" width="768" height="518" hidden></canvas><video id="film" controls playsinline muted loop hidden></video><span id="busy" hidden></span></div>
 <div id="angles"></div></div>
-<div class="panel"><h2 id="title"></h2><p id="description"></p>
+<div class="panel"><h2 id="title"></h2><div id="detailPath"></div><div id="detailLabels"></div><p id="description"></p>
 <div id="colors" hidden><h3>车漆试色</h3><div id="palette"></div><div class="swatch"><input type="color" aria-label="自选车漆颜色" id="color" value="#326a5f"><input type="text" maxlength="7" aria-label="十六进制色值" id="hex" value="#326A5F"><button id="original">恢复原色</button></div>
 <div class="buttons"><button id="compare">对比原车</button><button id="save" class="primary">保存配色</button></div>
 <p id="hint" role="status">八个实渲视角可试色。配色仅保存在当前浏览器。</p></div>
-<a id="assetOffer" hidden></a><div class="buttons" id="actions"><button id="copy">复制编号</button><a class="primary" id="ask">按编号联系　↗</a></div>
+<a id="assetOffer" hidden></a><div class="buttons" id="actions"><button id="copy">复制编号</button><a class="primary" id="ask">合作联系　↗</a></div>
 <dl id="facts"></dl><div id="credit"></div></div></div>
 </dialog><dialog id="showroom" aria-labelledby="caption3d">
  <div id="viewport">
@@ -63,4 +81,4 @@
   <div class="vfoot"><span id="touchTips">拖动旋转　·　滚轮或双指缩放　·　右键或双指平移</span><a id="viewerOffer" hidden></a><span data-offer></span></div>
  </div>
 </dialog>
-<script defer src="./collection-r4.js?v=4.3"></script></body></html>
+</body></html>
