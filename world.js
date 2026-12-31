@@ -64,8 +64,8 @@ function update(resetPage=true,save=true){
  const members=group?new Set(state.set?group.sets[state.set]:group.numbers):null;
  const raw=state.q.trim().toUpperCase(),terms=(aliases[raw]||raw).split(/\s+/).filter(Boolean);
  list=catalog.filter(r=>(!members||members.has(r[0]))&&(!state.category||state.category===r[2])
-  &&(!state.source||(state.source==='atlas'?!!r[3]:state.source==='people'?r[2]==='people':r[3]===state.source))
-  &&terms.every(s=>r.search.includes(s)));
+  &&(!state.source||(state.source==='atlas'?!!r[3]:state.source==='people'?r[2]==='people':r[3]===state.source)));
+ if(terms.length)list=findTags?findTags(list,state.q):list.filter(r=>terms.every(t=>r.search.includes(t)));
  const cities=[...new Set(list.filter(r=>r[3]==='3DBAG').map(r=>r[4]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
  options('place','全部城市',cities);
  if(state.sort==='number')list.sort((a,b)=>a[0].localeCompare(b[0]));
@@ -433,7 +433,10 @@ const entry=location.hash.slice(1);
 visit(screens.includes($(entry))?entry:entryParams.has('case')&&!topic?'cases':location.search?'library':'top',false,true);
 document.documentElement.classList.add('active');
 
+let findTags;
 async function startApp(){
+ const tags=import('/code-generated-world/tag-search.js?v=1').then(m=>m.loadTags())
+  .catch(error=>{console.warn('暂用原图鉴检索',error);return null});
  const [db,movies,views]=await Promise.all([load('index'),topic?[]:load('cases'),load('paint')]);
  catalog=db.items.sort((a,b)=>b[8]-a[8]||a[0].localeCompare(b[0]));scenes=db.scenes;aliases=db.aliases;
  for(const [k,label] of Object.entries({seu:'数字孪生 · 东南大学',hangzhou:'城市特辑 · 杭州',netherlands:'城市特辑 · 荷兰'}))if(scenes[k])scenes[k].label=label;
@@ -448,6 +451,7 @@ async function startApp(){
  arrows();
  $('feature').onclick=e=>{e.preventDefault();film(cases.find(c=>c.id==='12'))};
  }
+ try{findTags=(await tags)?.(catalog,aliases)}catch(error){console.warn('暂用原图鉴检索',error)}
  readURL();fit();ready=true;update(false,false);
 
  const p=new URLSearchParams(location.search),id=p.get('asset')||p.get('id')||p.get('number'),c=cases.find(x=>x.id===p.get('case'));
