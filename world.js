@@ -435,7 +435,7 @@ document.documentElement.classList.add('active');
 
 let findTags;
 async function startApp(){
- const tags=import('/code-generated-world/tag-search.js?v=1').then(m=>m.loadTags())
+ const tags=import('/code-generated-world/tag-search.js?v=2').then(m=>m.loadTags())
   .catch(error=>{console.warn('暂用原图鉴检索',error);return null});
  const [db,movies,views]=await Promise.all([load('index'),topic?[]:load('cases'),load('paint')]);
  catalog=db.items.sort((a,b)=>b[8]-a[8]||a[0].localeCompare(b[0]));scenes=db.scenes;aliases=db.aliases;
@@ -451,7 +451,17 @@ async function startApp(){
  arrows();
  $('feature').onclick=e=>{e.preventDefault();film(cases.find(c=>c.id==='12'))};
  }
- try{findTags=(await tags)?.(catalog,aliases)}catch(error){console.warn('暂用原图鉴检索',error)}
+ // 首屏不等待额外的标签请求。标签到达后按当前条件补查，保留筛选和页码。
+ const attachTags=tags.then(build=>build?.(catalog,aliases))
+  .catch(error=>{console.warn('暂用原图鉴检索',error);return null});
+ if(new URLSearchParams(location.search).get('q')){
+  findTags=await Promise.race([attachTags,new Promise(resolve=>setTimeout(resolve,1200))]);
+ }
+ if(!findTags)attachTags.then(find=>{
+  if(!find)return;
+  findTags=find;
+  if(ready&&state.q.trim())update(false,false);
+ });
  readURL();fit();ready=true;update(false,false);
 
  const p=new URLSearchParams(location.search),id=p.get('asset')||p.get('id')||p.get('number'),c=cases.find(x=>x.id===p.get('case'));
